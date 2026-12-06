@@ -1,0 +1,70 @@
+@host = http://localhost:3001
+
+### 1. Створити бренд
+# @name createBrand
+POST {{host}}/brands
+Content-Type: application/json
+
+{
+  "name": "TechCorp",
+  "country": "Німеччина"
+}
+
+### 2. Створити характеристику
+# @name createFeature
+POST {{host}}/features
+Content-Type: application/json
+
+{
+  "name": "5G"
+}
+
+### 3. Створити гаджет із зв'язками 1:M та M:N
+# @name createGadget
+POST {{host}}/gadgets
+Content-Type: application/json
+
+{
+  "title": "Флагманський смартфон",
+  "price": 39999,
+  "warrantyMonths": 24,
+  "cpu": "Tensor G5",
+  "ramGb": 12,
+  "brandId": "{{createBrand.response.body.$.id}}",
+  "features": ["5G", "OLED 120Hz"]
+}
+
+### 4. Отримати гаджет із вкладеними зв'язками
+GET {{host}}/gadgets/{{createGadget.response.body.$.id}}
+
+### 5. Список із пагінацією
+GET {{host}}/gadgets?page=1&limit=3
+
+### 6. Фільтрація за характеристикою M:N через QueryBuilder
+GET {{host}}/gadgets?feature=5G&limit=100
+
+### 7. Пошук за назвою та сортування
+GET {{host}}/gadgets?search=Ноутбук&sortBy=price&order=ASC
+
+### 8. Оновити гаджет: бренд і набір характеристик
+PATCH {{host}}/gadgets/{{createGadget.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "price": 37999,
+  "features": ["5G", "NFC"]
+}
+
+### 9. Видалити бренд: у товарів brand_id стане NULL
+DELETE {{host}}/brands/{{createBrand.response.body.$.id}}
+
+### 10. Перевірити, що бренд зник, а товар залишився
+GET {{host}}/gadgets/{{createGadget.response.body.$.id}}
+
+### 11. М'яке видалення та відновлення
+DELETE {{host}}/gadgets/{{createGadget.response.body.$.id}}
+
+PATCH {{host}}/gadgets/{{createGadget.response.body.$.id}}/restore
+
+### 12. Перевірка валідації
+GET {{host}}/gadgets?limit=abc

@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nest_store_db_lab8
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nest_user
+      POSTGRES_PASSWORD: nest_password
+      POSTGRES_DB: store_db_lab8
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata_lab8:/var/lib/postgresql/data
+
+volumes:
+  pgdata_lab8:
